@@ -30,6 +30,15 @@ npx expo run:android --device
 npx eas-cli@latest build --profile development --platform android
 ```
 
+- **Installable Android APK via EAS Build** (no local Android SDK required): `eas.json` defines a `preview` profile with `distribution: "internal"` and `android.buildType: "apk"`, producing a directly installable `.apk` with all native modules (including `expo-speech-recognition` and the configured app icon and splash screen):
+
+```bash
+npx eas-cli@latest login
+cd ShopSense
+npx eas-cli@latest build --profile preview --platform android
+```
+
+  Sign in to an Expo account first; EAS manages the internal-distribution signing keystore. Open the build page link and choose the `.apk` download to install on an Android phone (allow installation from unknown sources if prompted). Rebuild the APK whenever `app.json`, native dependencies, or the SDK version change.
 - After the development build is installed, `npx expo start` loads the app into it. Rebuild the native app whenever `app.json`, native dependencies, or the SDK version change (`npx expo prebuild --clean && npx expo run:android`).
 - **Expo Go fallback**: the app still starts in Expo Go for manual controls, shopping lists, saved layouts and clearly labelled Demo Mode practice. If the speech-recognition native module is missing, ShopSense does not crash; it announces that voice input requires a development build and keeps every on-screen button usable.
 - To run in VS Code: open the `ShopSense` folder, install the ESLint / Expo extensions if desired, and run the commands above in the integrated terminal.
