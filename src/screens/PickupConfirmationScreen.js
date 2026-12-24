@@ -2,8 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AccessibleButton from '../components/AccessibleButton';
 import StatusBanner from '../components/StatusBanner';
+import ScreenHero from '../components/ScreenHero';
 import { useApp } from '../context/AppContext';
-import { RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, RADIUS, SPACING } from '../constants/theme';
 
 export default function PickupConfirmationScreen({ route }) {
   const {
@@ -36,10 +37,11 @@ export default function PickupConfirmationScreen({ route }) {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={[typography.title, { color: colors.text }]}>Pickup Confirmation</Text>
-      <Text style={[typography.body, { color: colors.textMuted, marginTop: 6 }]}>
-        Progress: {completedItems.length} of {items.length} collected ({progress}%)
-      </Text>
+      <ScreenHero
+        title="Pickup Confirmation"
+        subtitle={`Progress: ${completedItems.length} of ${items.length} collected (${progress}%)`}
+        icon="hand-okay"
+      />
 
       {!target ? (
         <StatusBanner tone="success" title="Shopping complete">
@@ -56,7 +58,7 @@ export default function PickupConfirmationScreen({ route }) {
           {!armed ? (
             <AccessibleButton
               label={`I Have ${target.name}`}
-              icon="hand"
+              icon="hand-okay"
               variant="primary"
               hint="First step: press this if you are holding the item"
               onPress={() => {
@@ -101,7 +103,7 @@ export default function PickupConfirmationScreen({ route }) {
         </View>
       )}
 
-      <AccessibleButton label="Hear Remaining Items" icon="text-to-speech" variant="secondary" onPress={announceRemainingList} />
+      <AccessibleButton label="Hear Remaining Items" icon="account-voice" variant="secondary" onPress={announceRemainingList} />
       <AccessibleButton
         label="Next Uncollected Item"
         icon="skip-next"
@@ -130,6 +132,6 @@ export default function PickupConfirmationScreen({ route }) {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: SPACING.md },
-  card: { borderRadius: RADIUS, padding: SPACING.md, marginVertical: SPACING.md },
+  card: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginVertical: SPACING.md, ...CARD_SHADOW },
   topSpacing: { marginTop: SPACING.md },
 });

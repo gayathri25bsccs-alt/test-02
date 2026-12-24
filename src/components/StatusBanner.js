@@ -1,9 +1,8 @@
-import { Children } from 'react';
-import React from 'react';
+import React, { Children } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useApp } from '../context/AppContext';
-import { RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, RADIUS, SPACING } from '../constants/theme';
 
 export default function StatusBanner({ tone = 'info', title, children }) {
   const { colors, typography, a11y } = useApp();
@@ -44,6 +43,7 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS,
     padding: SPACING.md,
     marginBottom: SPACING.md,
+    ...CARD_SHADOW,
   },
   icon: { marginRight: SPACING.sm },
   body: { flex: 1 },

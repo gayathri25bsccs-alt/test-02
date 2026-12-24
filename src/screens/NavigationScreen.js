@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { MaterialCommunityIcons } from '@expo/vector-icons';
 import AccessibleButton from '../components/AccessibleButton';
 import StatusBanner from '../components/StatusBanner';
+import ScreenHero from '../components/ScreenHero';
 import { useApp } from '../context/AppContext';
 import { getShelves, getProducts, getStoreMap } from '../database/repository';
 import { beepIntervalForDistance, beepZoneForDistance } from '../services/audioBeepService';
 import { formatDistance } from '../utils/format';
-import { RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, RADIUS, RADIUS_LG, SPACING, contrastText } from '../constants/theme';
 
 export default function NavigationScreen() {
   const {
@@ -46,6 +48,13 @@ export default function NavigationScreen() {
 
   const beepMs = nav.active ? beepIntervalForDistance(nav.distanceMeters, { rate: prefs.beepRate }) : null;
   const zone = beepZoneForDistance(nav.distanceMeters);
+  // Visual direction arrow derived from the existing spoken instruction direction.
+  const directionIcon =
+    nav.instruction?.direction === 'Turn right' ? 'arrow-right-bold'
+      : nav.instruction?.direction === 'Turn left' ? 'arrow-left-bold'
+        : nav.instruction?.direction === 'Turn around' ? 'arrow-down-bold'
+          : 'arrow-up-bold';
+  const accentFg = contrastText(colors.accent, colors.white, colors.background);
 
   const startForItem = async (item) => {
     if (!item.aisle_number) {
@@ -65,10 +74,11 @@ export default function NavigationScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={[typography.title, { color: colors.text }]}>Indoor Navigation</Text>
-      <Text style={[typography.body, { color: colors.textMuted, marginTop: 4, marginBottom: SPACING.sm }]}>
-        {activeStore ? activeStore.name : 'No store selected'}
-      </Text>
+      <ScreenHero
+        title="Indoor Navigation"
+        subtitle={activeStore ? activeStore.name : 'No store selected'}
+        icon="navigation"
+      />
       {nav.error ? <StatusBanner tone="error" title="Navigation blocked">{nav.error}</StatusBanner> : null}
       {permissionNote ? <StatusBanner tone="info" title="Location check">{permissionNote}</StatusBanner> : null}
 
@@ -97,10 +107,13 @@ export default function NavigationScreen() {
         </Text>
         {nav.active ? (
           <View style={styles.topSpacing}>
-            <Text style={[typography.display, { color: colors.primary }]}>
+            <View style={[styles.directionBadge, { backgroundColor: colors.accent, borderColor: colors.accentDark }, CARD_SHADOW]}>
+              <MaterialCommunityIcons name={directionIcon} size={96} color={accentFg} />
+            </View>
+            <Text style={[typography.display, { color: colors.text, textAlign: 'center' }]}>
               {nav.instruction?.spoken || 'Calculating direction...'}
             </Text>
-            <Text style={[typography.heading, { color: colors.text, marginTop: SPACING.sm }]}>
+            <Text style={[typography.display, { color: colors.accent, marginTop: SPACING.md, textAlign: 'center' }]}>
               Distance to next point: {formatDistance(nav.distanceMeters)}
             </Text>
             <Text style={[typography.body, { color: colors.textMuted, marginTop: 4 }]}>
@@ -279,6 +292,13 @@ export default function NavigationScreen() {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: SPACING.md },
-  card: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginBottom: SPACING.md },
+  card: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginBottom: SPACING.md, ...CARD_SHADOW },
+  directionBadge: {
+    alignSelf: 'center',
+    borderRadius: RADIUS_LG,
+    borderWidth: 2,
+    padding: SPACING.md,
+    marginBottom: SPACING.md,
+  },
   topSpacing: { marginTop: SPACING.sm },
 });

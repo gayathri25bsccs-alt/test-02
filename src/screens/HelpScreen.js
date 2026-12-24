@@ -2,9 +2,10 @@ import React, { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AccessibleButton from '../components/AccessibleButton';
 import StatusBanner from '../components/StatusBanner';
+import ScreenHero from '../components/ScreenHero';
 import { useApp } from '../context/AppContext';
 import { ALL_COMMAND_EXAMPLES, parseVoiceCommand } from '../services/voiceCommandParser';
-import { RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, RADIUS, SPACING } from '../constants/theme';
 
 export default function HelpScreen() {
   const { colors, typography, announce, handleCommand, navigate, screenReaderActive } = useApp();
@@ -15,7 +16,7 @@ export default function HelpScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={[typography.title, { color: colors.text }]}>Help and Support</Text>
+      <ScreenHero title="Help and Support" icon="help-circle" />
 
       <StatusBanner tone="info" title="What ShopSense does">
         ShopSense uses saved store maps and your spoken commands. It never reads product labels, does not use OCR, and never invents distances or directions.
@@ -26,7 +27,7 @@ export default function HelpScreen() {
         <AccessibleButton
           key={example}
           label={example}
-          icon="chat-play"
+          icon="comment-text"
           variant="outline"
           compact
           onPress={() => handleCommand(parseVoiceCommand(example))}
@@ -98,5 +99,5 @@ export default function HelpScreen() {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: SPACING.md },
-  card: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginVertical: SPACING.md },
+  card: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginVertical: SPACING.md, ...CARD_SHADOW },
 });

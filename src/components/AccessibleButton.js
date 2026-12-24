@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useApp } from '../context/AppContext';
-import { MIN_TOUCH_TARGET, RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, MIN_TOUCH_TARGET, RADIUS, SPACING, contrastText } from '../constants/theme';
 
 /**
  * Large, high-contrast accessible button.
@@ -24,11 +24,12 @@ export default function AccessibleButton({
   const { colors, typography, vibrate } = useApp();
 
   const palette = {
-    primary: { bg: colors.primary, fg: colors.white, border: colors.primaryDark },
+    primary: { bg: colors.primary, fg: contrastText(colors.primary, colors.white, colors.background), border: colors.primaryDark },
+    accent: { bg: colors.accent, fg: contrastText(colors.accent, colors.white, colors.background), border: colors.accentDark },
     secondary: { bg: colors.surfaceAlt, fg: colors.text, border: colors.border },
-    success: { bg: colors.success, fg: colors.white, border: colors.success },
-    danger: { bg: colors.danger, fg: colors.white, border: colors.danger },
-    warning: { bg: colors.warning, fg: colors.white, border: colors.warning },
+    success: { bg: colors.success, fg: contrastText(colors.success, colors.white, colors.background), border: colors.success },
+    danger: { bg: colors.danger, fg: contrastText(colors.danger, colors.white, colors.background), border: colors.danger },
+    warning: { bg: colors.warning, fg: contrastText(colors.warning, colors.white, colors.background), border: colors.warning },
     outline: { bg: colors.background, fg: colors.text, border: colors.primary },
   };
   const tone = palette[variant] || palette.primary;
@@ -87,6 +88,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
     marginBottom: SPACING.md,
+    ...CARD_SHADOW,
   },
   content: {
     flexDirection: 'row',

@@ -2,8 +2,9 @@ import React, { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import AccessibleButton from '../components/AccessibleButton';
+import ScreenHero from '../components/ScreenHero';
 import { useApp } from '../context/AppContext';
-import { RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, RADIUS, RADIUS_LG, SPACING } from '../constants/theme';
 
 const STEPS = [
   {
@@ -39,8 +40,10 @@ export default function OnboardingScreen() {
   }, [step, instruction, announce]);
 
   return (
-    <ScrollView contentContainerStyle={styles.container}>
-      <View style={[styles.progressRow, { backgroundColor: colors.surfaceAlt }]} accessible accessibilityLabel={`Step ${step + 1} of ${STEPS.length}`}>
+    <ScrollView contentContainerStyle={[styles.container, { backgroundColor: colors.background }]}>
+      <ScreenHero title="Getting Started" icon="school" />
+
+      <View style={[styles.progressRow, { backgroundColor: colors.surface, borderColor: colors.border }, CARD_SHADOW]} accessible accessibilityLabel={`Step ${step + 1} of ${STEPS.length}`}>
         <Text style={[typography.label, { color: colors.text }]}>Step {step + 1} of {STEPS.length}</Text>
         <View style={styles.dots}>
           {STEPS.map((_, i) => (
@@ -48,15 +51,17 @@ export default function OnboardingScreen() {
               key={i}
               style={[
                 styles.dot,
-                { backgroundColor: i === step ? colors.primary : colors.border },
+                { backgroundColor: i === step ? colors.accent : colors.border },
               ]}
             />
           ))}
         </View>
       </View>
 
-      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }]}>
-        <MaterialCommunityIcons name={current.icon} size={64} color={colors.primary} />
+      <View style={[styles.card, { backgroundColor: colors.surface, borderColor: colors.border }, CARD_SHADOW]}>
+        <View style={[styles.iconBadge, { backgroundColor: colors.accentLight, borderColor: colors.accent }]}>
+          <MaterialCommunityIcons name={current.icon} size={56} color={colors.accent} />
+        </View>
         <Text style={[typography.display, { color: colors.text, marginTop: SPACING.md }]}>{current.title}</Text>
         <Text style={[typography.body, { color: colors.textMuted, marginTop: SPACING.md }]}>{current.body}</Text>
       </View>
@@ -69,7 +74,7 @@ export default function OnboardingScreen() {
 
       <AccessibleButton
         label="Repeat Instructions"
-        icon="repeat"
+        icon="account-voice"
         variant="secondary"
         hint="Hear this onboarding step again"
         onPress={() => announce(instruction, { interrupt: true })}
@@ -87,11 +92,12 @@ const styles = StyleSheet.create({
   container: { flexGrow: 1, justifyContent: 'center', padding: SPACING.lg },
   progressRow: {
     flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between',
-    borderRadius: RADIUS, padding: SPACING.md, marginBottom: SPACING.lg,
+    borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginBottom: SPACING.lg,
   },
   dots: { flexDirection: 'row', gap: SPACING.xs },
   dot: { width: 16, height: 16, borderRadius: 8 },
-  card: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.xl, marginBottom: SPACING.lg },
+  card: { borderRadius: RADIUS_LG, borderWidth: 2, padding: SPACING.xl, marginBottom: SPACING.lg },
+  iconBadge: { alignSelf: 'flex-start', borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md },
   secondaryRow: { flexDirection: 'row', gap: SPACING.md },
   half: { flex: 1 },
 });

@@ -66,7 +66,7 @@ test('dark and high-contrast themes have distinct accessible palettes', () => {
   const light = getColors(false, false);
   const dark = getColors(false, true);
   const hc = getColors(true, true);
-  assert.equal(light.background, '#FFFFFF');
+  assert.equal(light.background, '#F8F6F1');
   assert.equal(dark.background, '#0B1623');
   assert.equal(hc.background, '#000000');
   assert.notEqual(dark.text, dark.background);

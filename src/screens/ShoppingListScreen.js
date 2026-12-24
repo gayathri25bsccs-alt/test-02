@@ -3,11 +3,12 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AccessibleButton from '../components/AccessibleButton';
 import AccessibleTextInput from '../components/AccessibleTextInput';
 import StatusBanner from '../components/StatusBanner';
+import ScreenHero from '../components/ScreenHero';
 import { useApp } from '../context/AppContext';
 import { getStoreMap } from '../database/repository';
 import { formatLocation } from '../utils/format';
 import { groupByCategory } from '../utils/productMatching';
-import { RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, RADIUS, SPACING } from '../constants/theme';
 
 export default function ShoppingListScreen() {
   const {
@@ -111,7 +112,7 @@ export default function ShoppingListScreen() {
               {item.priority === 1 ? ' | HIGH PRIORITY' : ''}
             </Text>
             {focused ? <Text style={[typography.label, { color: colors.primary, marginTop: 6 }]}>Currently selected item</Text> : null}
-            <AccessibleButton label={`Confirm ${item.name} Picked Up`} icon="check" variant="success" compact onPress={() => openPickup(item)} />
+            <AccessibleButton label={`Confirm ${item.name} Picked Up`} icon="check" variant="success" onPress={() => openPickup(item)} />
             {item.aisle_number != null ? (
               <AccessibleButton
                 label={`Navigate to ${item.name}`}
@@ -146,11 +147,11 @@ export default function ShoppingListScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={[typography.title, { color: colors.text }]}>{activeList?.name || 'My Shopping List'}</Text>
-      <Text style={[typography.body, { color: colors.textMuted, marginTop: 4, marginBottom: SPACING.xs }]}>
-        {activeStore ? `For ${activeStore.name}` : 'No store selected'} | {remainingItems.length} remaining | {completedItems.length} collected
-        {items.length ? ` (${Math.round((completedItems.length / items.length) * 100)}% complete)` : ''}
-      </Text>
+      <ScreenHero
+        title={activeList?.name || 'My Shopping List'}
+        subtitle={`${activeStore ? `For ${activeStore.name}` : 'No store selected'} | ${remainingItems.length} remaining | ${completedItems.length} collected${items.length ? ` (${Math.round((completedItems.length / items.length) * 100)}% complete)` : ''}`}
+        icon="format-list-checks"
+      />
       <View
         accessible
         accessibilityLabel={`Shopping progress: ${completedItems.length} of ${items.length} items collected`}
@@ -196,7 +197,7 @@ export default function ShoppingListScreen() {
       </View>
 
       <Text style={[typography.heading, { color: colors.text, marginBottom: SPACING.sm, marginTop: SPACING.sm }]}>List Actions</Text>
-      <AccessibleButton label="Read Shopping List Aloud" icon="text-to-speech" onPress={announceRemainingList} />
+      <AccessibleButton label="Read Shopping List Aloud" icon="account-voice" onPress={announceRemainingList} />
       <AccessibleButton label="Hear Next Item" icon="skip-next" variant="secondary" onPress={() => focusItemByDelta(1)} />
       <AccessibleButton label="Hear Previous Item" icon="skip-previous" variant="secondary" onPress={() => focusItemByDelta(-1)} />
       <AccessibleButton label="Repeat Item Name" icon="repeat" variant="secondary" onPress={repeatCurrentItem} />
@@ -217,7 +218,7 @@ export default function ShoppingListScreen() {
       />
       <AccessibleButton
         label="Confirm Picked-Up Item"
-        icon="hand-check"
+        icon="hand-okay"
         variant="success"
         disabled={remainingItems.length === 0}
         onPress={() => {
@@ -295,10 +296,10 @@ export default function ShoppingListScreen() {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: SPACING.md },
-  progressTrack: { height: 14, borderRadius: 7, borderWidth: 2, overflow: 'hidden', marginBottom: SPACING.md },
+  progressTrack: { height: 18, borderRadius: 9, borderWidth: 2, overflow: 'hidden', marginBottom: SPACING.md, ...CARD_SHADOW },
   progressFill: { height: '100%' },
-  card: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginBottom: SPACING.md },
-  itemCard: { borderRadius: RADIUS, padding: SPACING.md, marginBottom: SPACING.md },
+  card: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginBottom: SPACING.md, ...CARD_SHADOW },
+  itemCard: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginBottom: SPACING.md, ...CARD_SHADOW },
   row: { flexDirection: 'row', gap: SPACING.sm },
   half: { flex: 1 },
 });

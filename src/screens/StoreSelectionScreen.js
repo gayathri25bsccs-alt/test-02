@@ -3,10 +3,11 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AccessibleButton from '../components/AccessibleButton';
 import AccessibleTextInput from '../components/AccessibleTextInput';
 import StatusBanner from '../components/StatusBanner';
+import ScreenHero from '../components/ScreenHero';
 import { useApp } from '../context/AppContext';
 import { useVoiceToggle } from '../hooks/useVoiceToggle';
 import { checkLocationPermission } from '../services/positioningService';
-import { RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, RADIUS, SPACING } from '../constants/theme';
 
 export default function StoreSelectionScreen() {
   const {
@@ -48,10 +49,11 @@ export default function StoreSelectionScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={[typography.title, { color: colors.text }]}>Find a Store</Text>
-      <Text style={[typography.body, { color: colors.textMuted, marginTop: 4, marginBottom: SPACING.md }]}>
-        Each supermarket has its own saved aisle, shelf, checkout and landmark map.
-      </Text>
+      <ScreenHero
+        title="Find a Store"
+        subtitle="Each supermarket has its own saved aisle, shelf, checkout and landmark map."
+        icon="store-search"
+      />
 
       {activeStore ? (
         <StatusBanner tone="info" title="Preferred store">
@@ -150,5 +152,5 @@ export default function StoreSelectionScreen() {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: SPACING.md },
-  card: { borderRadius: RADIUS, padding: SPACING.md, marginBottom: SPACING.md, borderWidth: 2 },
+  card: { borderRadius: RADIUS, padding: SPACING.md, marginBottom: SPACING.md, borderWidth: 2, ...CARD_SHADOW },
 });

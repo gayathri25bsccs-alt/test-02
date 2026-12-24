@@ -3,10 +3,11 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AccessibleButton from '../components/AccessibleButton';
 import AccessibleTextInput from '../components/AccessibleTextInput';
 import StatusBanner from '../components/StatusBanner';
+import ScreenHero from '../components/ScreenHero';
 import { useApp } from '../context/AppContext';
 import { useVoiceToggle } from '../hooks/useVoiceToggle';
 import { getCategories, getProducts, getProductsByCategory } from '../database/repository';
-import { RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, RADIUS, SPACING } from '../constants/theme';
 
 export default function ProductSearchScreen({ route }) {
   const {
@@ -67,10 +68,11 @@ export default function ProductSearchScreen({ route }) {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={[typography.title, { color: colors.text }]}>Product Location Search</Text>
-      <Text style={[typography.body, { color: colors.textMuted, marginTop: 4, marginBottom: SPACING.md }]}>
-        {activeStore ? `Searching saved inventory for ${activeStore.name}` : 'No store selected'}
-      </Text>
+      <ScreenHero
+        title="Product Location Search"
+        subtitle={activeStore ? `Searching saved inventory for ${activeStore.name}` : 'No store selected'}
+        icon="magnify"
+      />
 
       <StatusBanner tone="info" title="Stored inventory only">
         Locations come from the saved store layout. ShopSense never reads product labels or uses OCR.
@@ -189,6 +191,6 @@ export default function ProductSearchScreen({ route }) {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: SPACING.md },
-  result: { borderRadius: RADIUS, padding: SPACING.md, marginVertical: SPACING.md },
+  result: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginVertical: SPACING.md, ...CARD_SHADOW },
   topSpacing: { marginTop: SPACING.md },
 });

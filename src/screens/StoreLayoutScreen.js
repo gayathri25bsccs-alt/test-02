@@ -3,10 +3,11 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AccessibleButton from '../components/AccessibleButton';
 import AccessibleTextInput from '../components/AccessibleTextInput';
 import StatusBanner from '../components/StatusBanner';
+import ScreenHero from '../components/ScreenHero';
 import { useApp } from '../context/AppContext';
 import { getAisles, getProducts, getShelves, getStoreMap } from '../database/repository';
 import { layoutFreshnessWarning } from '../utils/layoutFreshness';
-import { RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, RADIUS, SPACING } from '../constants/theme';
 
 export default function StoreLayoutScreen({ route }) {
   const {
@@ -83,10 +84,11 @@ export default function StoreLayoutScreen({ route }) {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={[typography.title, { color: colors.text }]}>Saved Store Layouts</Text>
-      <Text style={[typography.body, { color: colors.textMuted, marginTop: 4, marginBottom: SPACING.md }]}>
-        Maps and product locations are saved permanently on this device and available offline.
-      </Text>
+      <ScreenHero
+        title="Saved Store Layouts"
+        subtitle="Maps and product locations are saved permanently on this device and available offline."
+        icon="map-outline"
+      />
 
       {message ? <StatusBanner tone="info">{message}</StatusBanner> : null}
       {freshnessWarning ? <StatusBanner tone="warning" title="Outdated Saved Layout">{freshnessWarning}</StatusBanner> : null}
@@ -138,7 +140,7 @@ export default function StoreLayoutScreen({ route }) {
 
       <AccessibleButton
         label="Read Full Store Layout Aloud"
-        icon="text-to-speech"
+        icon="account-voice"
         variant="secondary"
         onPress={announceStoreLayout}
         hint="Hear entrances, aisles, checkouts, landmarks and accessible pathways"
@@ -310,7 +312,7 @@ export default function StoreLayoutScreen({ route }) {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: SPACING.md },
-  card: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginBottom: SPACING.md },
+  card: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginBottom: SPACING.md, ...CARD_SHADOW },
   editBox: { marginTop: SPACING.md },
   shelfBlock: { marginTop: SPACING.sm, paddingLeft: SPACING.sm },
   productRow: { flexDirection: 'row', alignItems: 'center', gap: SPACING.xs, marginVertical: SPACING.xs },

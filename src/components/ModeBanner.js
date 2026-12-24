@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { MaterialCommunityIcons } from '@expo/vector-icons';
 import { useApp } from '../context/AppContext';
-import { RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, RADIUS, SPACING } from '../constants/theme';
 
 /** Persistent, unmistakable banner whenever positioning is simulated or unavailable. */
 export default function ModeBanner() {
@@ -38,5 +38,6 @@ const styles = StyleSheet.create({
     padding: SPACING.sm,
     marginHorizontal: SPACING.md,
     marginTop: SPACING.sm,
+    ...CARD_SHADOW,
   },
 });

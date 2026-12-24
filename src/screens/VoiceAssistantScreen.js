@@ -2,10 +2,11 @@ import React, { useEffect } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AccessibleButton from '../components/AccessibleButton';
 import StatusBanner from '../components/StatusBanner';
+import ScreenHero from '../components/ScreenHero';
 import { useApp } from '../context/AppContext';
 import { useItemFocus } from '../hooks/useItemFocus';
 import { ALL_COMMAND_EXAMPLES, parseVoiceCommand } from '../services/voiceCommandParser';
-import { RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, RADIUS, SPACING } from '../constants/theme';
 
 export default function VoiceAssistantScreen() {
   const {
@@ -24,7 +25,7 @@ export default function VoiceAssistantScreen() {
 
   const manualActions = [
     { label: 'Start Shopping', icon: 'cart-arrow-right', onPress: () => { navigate('ShoppingList'); announceRemainingList(); } },
-    { label: 'Read My List', icon: 'text-to-speech', onPress: announceRemainingList },
+    { label: 'Read My List', icon: 'account-voice', onPress: announceRemainingList },
     { label: 'Next Item', icon: 'skip-next', onPress: itemFocus.next },
     { label: 'Previous Item', icon: 'skip-previous', onPress: itemFocus.previous },
     { label: 'Repeat Item Name', icon: 'repeat', onPress: itemFocus.repeat },
@@ -46,6 +47,12 @@ export default function VoiceAssistantScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
+      <ScreenHero
+        title="Voice Assistant"
+        subtitle="Speak a command or use the large microphone and manual buttons."
+        icon="account-voice"
+      />
+
       <StatusBanner tone={listening ? 'success' : prefs.voiceAssistance ? 'info' : 'warning'} title={listening ? 'Listening now' : prefs.voiceAssistance ? 'Voice assistant ready' : 'Voice assistance is turned off'}>
         {listening ? 'Speak one of the commands below.' : prefs.voiceAssistance ? 'Tap the microphone to speak, or press any command button.' : 'Enable Voice Assistance in Accessibility Settings to use speech.'}
       </StatusBanner>
@@ -95,7 +102,7 @@ export default function VoiceAssistantScreen() {
         <AccessibleButton
           key={example}
           label={example}
-          icon="chat-play"
+          icon="comment-text"
           variant="outline"
           compact
           hint={`Run the spoken command: ${example}`}
@@ -109,6 +116,6 @@ export default function VoiceAssistantScreen() {
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: SPACING.md },
   mic: { minHeight: 96, marginVertical: SPACING.md },
-  panel: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginBottom: SPACING.md },
+  panel: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginBottom: SPACING.md, ...CARD_SHADOW },
   grid: { marginBottom: SPACING.md },
 });

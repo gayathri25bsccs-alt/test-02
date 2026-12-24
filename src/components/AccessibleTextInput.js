@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, Text, TextInput, View } from 'react-native';
 import { useApp } from '../context/AppContext';
-import { RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, RADIUS, SPACING } from '../constants/theme';
 
 export default function AccessibleTextInput({
   label,
@@ -35,7 +35,7 @@ export default function AccessibleTextInput({
           styles.input,
           {
             color: colors.text,
-            backgroundColor: colors.background,
+            backgroundColor: colors.surface,
             borderColor: colors.border,
             minHeight: 62,
           },
@@ -52,5 +52,6 @@ const styles = StyleSheet.create({
     borderRadius: RADIUS,
     paddingHorizontal: SPACING.md,
     paddingVertical: SPACING.sm,
+    ...CARD_SHADOW,
   },
 });

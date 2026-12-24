@@ -2,9 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Switch, Text, View } from 'react-native';
 import AccessibleButton from '../components/AccessibleButton';
 import StatusBanner from '../components/StatusBanner';
+import ScreenHero from '../components/ScreenHero';
 import { useApp } from '../context/AppContext';
 import { clearHistory, getHistory } from '../database/repository';
-import { RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, RADIUS, SPACING } from '../constants/theme';
 
 export default function SettingsScreen() {
   const {
@@ -83,10 +84,11 @@ export default function SettingsScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={[typography.title, { color: colors.text }]}>Accessibility Settings</Text>
-      <Text style={[typography.body, { color: colors.textMuted, marginTop: 4, marginBottom: SPACING.md }]}>
-        Preferences are saved permanently on this device.
-      </Text>
+      <ScreenHero
+        title="Accessibility Settings"
+        subtitle="Preferences are saved permanently on this device."
+        icon="cog"
+      />
 
       {toggleRow('voiceAssistance', 'Voice Assistance', 'Turn spoken guidance and announcements on or off. When off, speech recognition is also blocked and all manual buttons remain available.')}
       {toggleRow('darkMode', 'Dark Mode', 'Dark background with bright text for low-light shopping.')}
@@ -103,7 +105,7 @@ export default function SettingsScreen() {
 
       <AccessibleButton
         label="Test Voice Announcement"
-        icon="text-to-speech"
+        icon="account-voice"
         variant="primary"
         onPress={() => announce('ShopSense voice check. Your spoken directions and shopping list announcements are working.', { interrupt: true })}
       />
@@ -233,7 +235,7 @@ export default function SettingsScreen() {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: SPACING.md },
-  rowCard: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginBottom: SPACING.md },
+  rowCard: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginBottom: SPACING.md, ...CARD_SHADOW },
   toggleCard: { flexDirection: 'row', alignItems: 'center' },
   rowText: { flex: 1, paddingRight: SPACING.sm },
   switch: { alignSelf: 'center', transform: [{ scaleX: 1.3 }, { scaleY: 1.3 }] },

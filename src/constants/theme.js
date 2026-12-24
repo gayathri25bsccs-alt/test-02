@@ -11,24 +11,28 @@ try {
  * Built for high contrast, large touch targets and low-vision readability.
  */
 export const COLORS = {
-  // Standard accessible palette (WCAG AAA for primary text on white)
-  primary: '#0A4FA3',
-  primaryDark: '#06336B',
-  primaryLight: '#E6F0FB',
-  background: '#FFFFFF',
-  surface: '#F4F7FB',
+  // Standard accessible palette: deep blue primary, warm orange accent,
+  // soft off-white background, strong WCAG AA/AAA contrast throughout.
+  primary: '#0A3D7A',
+  primaryDark: '#062A56',
+  primaryLight: '#E6EFF9',
+  accent: '#B44700',
+  accentDark: '#8A3500',
+  accentLight: '#FFF1E4',
+  background: '#F8F6F1',
+  surface: '#FFFFFF',
   surfaceAlt: '#E8EEF6',
   text: '#0B1623',
   textMuted: '#3C4D60',
-  border: '#90A4BC',
+  border: '#8EA5C0',
   success: '#0B6B3A',
   successBg: '#E2F5EA',
   warning: '#8A4B00',
   warningBg: '#FFF2DC',
   danger: '#A8201A',
   dangerBg: '#FDE8E7',
-  info: '#0A4FA3',
-  infoBg: '#E6F0FB',
+  info: '#0A3D7A',
+  infoBg: '#E6EFF9',
   black: '#000000',
   white: '#FFFFFF',
   focus: '#FFBF00',
@@ -39,6 +43,9 @@ export const HIGH_CONTRAST_COLORS = {
   primary: '#0000EE',
   primaryDark: '#0000AA',
   primaryLight: '#FFFF00',
+  accent: '#FFFF00',
+  accentDark: '#FFFF00',
+  accentLight: '#222200',
   background: '#000000',
   surface: '#000000',
   surfaceAlt: '#111111',
@@ -61,6 +68,9 @@ export const DARK_COLORS = {
   primary: '#66B2FF',
   primaryDark: '#3385D6',
   primaryLight: '#102B47',
+  accent: '#FFB066',
+  accentDark: '#E08A3C',
+  accentLight: '#3A230F',
   background: '#0B1623',
   surface: '#152436',
   surfaceAlt: '#1E334B',
@@ -109,7 +119,52 @@ export const SPACING = {
 
 /** Minimum accessible touch target (Android Materialguideline: 48dp; we use 60dp+). */
 export const MIN_TOUCH_TARGET = 60;
-export const RADIUS = 14;
+export const RADIUS = 18;
+export const RADIUS_LG = 24;
+
+/** Choose the higher-contrast foreground for a solid color (light vs dark text). */
+export function contrastText(background, light = '#FFFFFF', dark = '#0B1623') {
+  const luminance = (value) => {
+    const channels = String(value).replace('#', '').match(/../g).map((part) => {
+      const channel = parseInt(part, 16) / 255;
+      return channel <= 0.03928 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
+  };
+  const bg = luminance(background);
+  return (bg + 0.05) / (luminance(dark) + 0.05) > 1.05 / (bg + 0.05) ? dark : light;
+}
+
+/** Soft elevation for cards; also renders as a subtle box-shadow on web. */
+export const CARD_SHADOW = {
+  shadowColor: '#0A2540',
+  shadowOffset: { width: 0, height: 4 },
+  shadowOpacity: 0.12,
+  shadowRadius: 10,
+  elevation: 4,
+};
+
+/** Distinct high-contrast tile colours for the Home dashboard grid. */
+export const TILE_COLORS = [
+  '#0A3D7A', // deep blue
+  '#00695C', // teal
+  '#5B2C8F', // violet
+  '#B44700', // warm orange
+  '#8E2458', // berry
+  '#075985', // ocean blue
+  '#0B6B3A', // forest green
+];
+
+export const DARK_TILE_COLORS = [
+  '#66B2FF', '#4DD0C7', '#C792EA', '#FFB066', '#F48FB1', '#7DC4F5', '#4ADE80',
+];
+
+export const HIGH_CONTRAST_TILE_COLORS = [
+  '#FFFF00', '#00FFFF', '#FF80FF', '#FFB066', '#00FF66', '#66B2FF', '#FF5555',
+];
+
+export const getTileColors = (highContrast, darkMode = false) =>
+  highContrast ? HIGH_CONTRAST_TILE_COLORS : darkMode ? DARK_TILE_COLORS : TILE_COLORS;
 
 export const makeStyles = (colors, typography) => ({
   screen: {

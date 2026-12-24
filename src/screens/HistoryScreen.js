@@ -2,9 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import AccessibleButton from '../components/AccessibleButton';
 import StatusBanner from '../components/StatusBanner';
+import ScreenHero from '../components/ScreenHero';
 import { useApp } from '../context/AppContext';
 import { clearHistory } from '../database/repository';
-import { RADIUS, SPACING } from '../constants/theme';
+import { CARD_SHADOW, RADIUS, SPACING } from '../constants/theme';
 
 const EVENT_LABELS = {
   item_added: 'Added item',
@@ -43,15 +44,16 @@ export default function HistoryScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      <Text style={[typography.title, { color: colors.text }]}>Shopping History</Text>
-      <Text style={[typography.body, { color: colors.textMuted, marginTop: 4, marginBottom: SPACING.md }]}>
-        {activeStore ? `Current store: ${activeStore.name}` : 'No store selected'} | Saved on this device
-      </Text>
+      <ScreenHero
+        title="Shopping History"
+        subtitle={`${activeStore ? `Current store: ${activeStore.name}` : 'No store selected'} | Saved on this device`}
+        icon="history"
+      />
 
       <StatusBanner tone="info" title="Shopping completion summary">
         {`${items.filter((i) => i.completed).length} of ${items.length} items collected on your current list.`}
       </StatusBanner>
-      <AccessibleButton label="Read Shopping Summary Aloud" icon="text-to-speech" onPress={announceCompletionSummary} />
+      <AccessibleButton label="Read Shopping Summary Aloud" icon="account-voice" onPress={announceCompletionSummary} />
 
       <Text style={[typography.heading, { color: colors.text }]}>Filter Activity</Text>
       {[
@@ -123,5 +125,5 @@ export default function HistoryScreen() {
 
 const styles = StyleSheet.create({
   container: { flexGrow: 1, padding: SPACING.md },
-  card: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginBottom: SPACING.sm },
+  card: { borderRadius: RADIUS, borderWidth: 2, padding: SPACING.md, marginBottom: SPACING.sm, ...CARD_SHADOW },
 });
