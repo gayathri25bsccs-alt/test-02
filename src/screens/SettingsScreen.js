@@ -10,6 +10,7 @@ import { CARD_SHADOW, RADIUS, SPACING } from '../constants/theme';
 export default function SettingsScreen() {
   const {
     colors, typography, prefs, updatePreference, announce, history, refreshData, navigate, clearAllData,
+    account, logout,
   } = useApp();
   const [showHistory, setShowHistory] = useState(false);
   const [localHistory, setLocalHistory] = useState([]);
@@ -89,6 +90,21 @@ export default function SettingsScreen() {
         subtitle="Preferences are saved permanently on this device."
         icon="cog"
       />
+
+      <View style={[styles.rowCard, { backgroundColor: colors.surface, borderColor: colors.border }]}>
+        <Text style={[typography.heading, { color: colors.text }]}>Local Account</Text>
+        <Text style={[typography.caption, { color: colors.textMuted, marginTop: 4 }]}>
+          Signed in as {account?.name || 'shopper'}. Your PIN is stored only as a salted hash on this device.
+        </Text>
+        <AccessibleButton
+          label="Log Out"
+          icon="logout"
+          variant="outline"
+          hint="Returns to the PIN login screen"
+          onPress={logout}
+          style={styles.topSpacing}
+        />
+      </View>
 
       {toggleRow('voiceAssistance', 'Voice Assistance', 'Turn spoken guidance and announcements on or off. When off, speech recognition is also blocked and all manual buttons remain available.')}
       {toggleRow('darkMode', 'Dark Mode', 'Dark background with bright text for low-light shopping.')}
@@ -181,7 +197,7 @@ export default function SettingsScreen() {
       <View style={[styles.rowCard, { backgroundColor: colors.dangerBg, borderColor: colors.danger, borderWidth: 3 }]}>
         <Text style={[typography.heading, { color: colors.danger }]}>Clear All Personal Data</Text>
         <Text style={[typography.caption, { color: colors.text, marginTop: 4 }]}>
-          Permanently deletes all shopping lists, items, history, added stores, layout edits and saved preferences, then restores the three built-in store maps and default settings.
+          Permanently deletes your local account and PIN, all shopping lists, items, history, added stores, layout edits and saved preferences, then restores the three built-in store maps and default settings. You will need to create a new account to continue.
         </Text>
         {confirmReset ? (
           <>

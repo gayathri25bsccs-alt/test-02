@@ -4,8 +4,9 @@ import { useRouter, usePathname } from 'expo-router';
 import * as Haptics from 'expo-haptics';
 import * as Network from 'expo-network';
 
-import { getDatabase, DEFAULT_PREFERENCES } from '../database/db';
+import { getDatabase, DEFAULT_PREFERENCES, LOCAL_USER_ID } from '../database/db';
 import * as repo from '../database/repository';
+import * as authRepo from '../database/authRepository';
 import { getColors, getTypography } from '../constants/theme';
 import { configureSpeech, isScreenReaderActive, speak, stopSpeech, subscribeScreenReader } from '../services/speechService';
 import { recognitionService } from '../services/recognitionService';
@@ -42,6 +43,9 @@ export function AppProvider({ children }) {
   const [booting, setBooting] = useState(true);
   const [bootError, setBootError] = useState(null);
   const [bootAttempt, setBootAttempt] = useState(0);
+  // Authentication is in-memory only: every app launch requires the local PIN.
+  const [account, setAccount] = useState(null);
+  const [authenticated, setAuthenticated] = useState(false);
   const [prefs, setPrefs] = useState(DEFAULT_PREFERENCES);
   const [stores, setStores] = useState([]);
   const [storeVisits, setStoreVisits] = useState([]);
@@ -86,6 +90,12 @@ export function AppProvider({ children }) {
   const lastSpokenInstructionRef = useRef('');
   const lastTurnStepRef = useRef(null);
   const offlineRef = useRef(false);
+  // router object identity can change on every web route replacement; a ref keeps
+  // the boot effect from re-running indefinitely when it redirects to /login.
+  const routerRef = useRef(router);
+  useEffect(() => {
+    routerRef.current = router;
+  }, [router]);
 
   const colors = useMemo(
     () => getColors(prefs.highContrast, prefs.darkMode),
@@ -192,13 +202,18 @@ useEffect(() => {
       const data = await refreshData();
       console.log('[ShopSense Boot] Saved data loaded.');
 
+      const localAccount = await authRepo.getLocalAccount();
       if (!mounted || settled) return;
       settled = true;
       clearTimeout(timeout);
 
-      if (data.prefRows.onboardingComplete) {
+      setAccount(localAccount);
+      setAuthenticated(!!localAccount);
+      if (!localAccount) {
+        console.log('[ShopSense Boot] No local account. Showing account creation...');
+      } else if (data.prefRows.onboardingComplete) {
         console.log('[ShopSense Boot] Opening Home...');
-        router.replace('/home');
+        routerRef.current.replace('/home');
       }
 
       console.log('[ShopSense Boot] Startup complete.');
@@ -219,7 +234,21 @@ useEffect(() => {
     mounted = false;
     clearTimeout(timeout);
   };
-}, [refreshData, router, bootAttempt]);
+}, [refreshData, bootAttempt]);
+
+  // When a signed-in session is locked (logout / data reset), move the URL back
+  // to /login once. AppNavigator itself blocks every other screen while locked.
+  const lockedRedirectRef = useRef(false);
+  useEffect(() => {
+    if (!booting && !bootError && !authenticated) {
+      if (!lockedRedirectRef.current && route.name !== 'Login') {
+        lockedRedirectRef.current = true;
+        routerRef.current.replace('/login');
+      }
+    } else {
+      lockedRedirectRef.current = false;
+    }
+  }, [booting, bootError, authenticated, route.name]);
 
   useEffect(() => subscribeScreenReader(setScreenReaderActive), []);
 
@@ -882,8 +911,88 @@ useEffect(() => {
     else setItems([]);
     const pos = await refreshPosition();
     setPosition(pos);
-    await announce('All personal data cleared. Default store layouts and accessibility settings restored.', { interrupt: true });
-  }, [stopListening, stopNavigation, refreshData, refreshPosition, announce]);
+    await stopSpeech();
+    setAuthenticated(false);
+    setAccount(null);
+    router.replace('/login');
+    await announce(
+      'All personal data, including your local account and PIN, cleared. Create a new account to continue.',
+      { interrupt: true }
+    );
+  }, [stopListening, stopNavigation, refreshData, refreshPosition, router, announce]);
+
+  /* ------------------------------ Local login ------------------------------ */
+
+  const afterLoginRoute = useCallback(() => {
+    router.replace(stateRef.current.prefs.onboardingComplete ? '/home' : '/');
+  }, [router]);
+
+  const createAccount = useCallback(async ({ name, pin }) => {
+    const created = await authRepo.createLocalAccount({ name, pin });
+    setAccount(created);
+    setAuthenticated(true);
+    afterLoginRoute();
+    await announce(
+      `Account created for ${created.name}. Your PIN is stored locally as a salted hash, never as plain text. Welcome to ShopSense.`,
+      { interrupt: true }
+    );
+    return created;
+  }, [afterLoginRoute, announce]);
+
+  const loginWithPin = useCallback(async (pin) => {
+    const result = await authRepo.verifyLocalPin(pin);
+    if (!result.ok) {
+      vibrate('error');
+      audioBeepService.playErrorAlert().catch(() => {});
+      await announce('Incorrect PIN. Please try again.', { interrupt: true });
+      return false;
+    }
+    setAccount({ id: LOCAL_USER_ID, name: result.name });
+    setAuthenticated(true);
+    await refreshData();
+    afterLoginRoute();
+    await announce(`Welcome back, ${result.name}.`, { interrupt: true });
+    return true;
+  }, [refreshData, afterLoginRoute, announce, vibrate]);
+
+  const logout = useCallback(async () => {
+    stopListening();
+    await stopNavigation(true);
+    await stopSpeech();
+    setAuthenticated(false);
+    setAccount(null);
+    router.replace('/login');
+    await announce('Logged out. Enter your PIN to continue.', { interrupt: true });
+  }, [stopListening, stopNavigation, router, announce]);
+
+  const forgotPin = useCallback(async () => {
+    stopListening();
+    await stopNavigation(true);
+    await stopSpeech();
+    await repo.resetAllData();
+    setPendingPickupItem(null);
+    setSearchResult(null);
+    setSearchCandidates([]);
+    setFocusedItemIndex(0);
+    setNav({
+      active: false, paused: false, arrived: false, target: null, instruction: null,
+      distanceMeters: null, remainingMeters: null, route: null, error: null, repeatCount: 0,
+    });
+    const data = await refreshData();
+    const restoredPrefs = { ...DEFAULT_PREFERENCES, ...data.prefRows };
+    stateRef.current = { ...stateRef.current, prefs: restoredPrefs, activeStore: data.store || null };
+    setPrefs(restoredPrefs);
+    setActiveStore(data.store || null);
+    setItems(data.activeListRow ? await repo.getItemsForStore(data.activeListRow.id, data.store?.id) : []);
+    setPosition(await refreshPosition());
+    setAuthenticated(false);
+    setAccount(null);
+    router.replace('/login');
+    await announce(
+      'All app data and your PIN have been erased, and default settings restored. Create a new account to continue.',
+      { interrupt: true }
+    );
+  }, [stopListening, stopNavigation, refreshData, refreshPosition, router, announce]);
 
   const announceWhereAmI = useCallback(async () => {
     const pos = await refreshPosition();
@@ -1268,6 +1377,7 @@ useEffect(() => {
     route, canGoBack, navigate, goBack, replaceRoute,
     listening, offline, lastTranscript, lastCommand, statusMessage, announce, vibrate,
     clearAllData,
+    account, authenticated, createAccount, loginWithPin, logout, forgotPin,
     startListening, stopListening, handleCommand,
   };
 

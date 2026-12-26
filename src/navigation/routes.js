@@ -1,4 +1,5 @@
 export const ROUTE_PATHS = {
+  Login: '/login',
   Welcome: '/',
   Onboarding: '/onboarding',
   Home: '/home',

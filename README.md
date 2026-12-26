@@ -75,6 +75,12 @@ Web setup notes (keep these):
 - `app.json` also includes Expo Router web headers (`Cross-Origin-Embedder-Policy: credentialless`, `Cross-Origin-Opener-Policy: same-origin`) for hosted web builds.
 - Voice recognition is Android-focused; on web use the manual controls.
 
+## Download Android APK (preview build)
+
+[Download ShopSense.apk](https://expo.dev/artifacts/eas/FmrJFPtP3bbMvHbd7P2g2lCbtfZW7Wy3wXoQ1cwJjbU.apk)
+
+Built with the `preview` profile (EAS build `f159a3a4-3d59-442d-bda2-924310bbb57a`, commit `5b5ab92`). Install it on an Android phone and allow "Install unknown apps" if asked. This APK has not been tested on a phone in this workspace.
+
 ## Build Android APK (EAS)
 
 `eas.json` includes a `preview` profile with `distribution: "internal"` and `android.buildType: "apk"` for an installable Android APK.

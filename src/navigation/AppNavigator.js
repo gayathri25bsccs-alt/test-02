@@ -8,6 +8,7 @@ import { useApp } from '../context/AppContext';
 import ModeBanner from '../components/ModeBanner';
 import VoiceCommandBar from '../components/VoiceCommandBar';
 import AccessibleButton from '../components/AccessibleButton';
+import AuthScreen from '../screens/AuthScreen';
 
 const TABS = [
   { name: 'Home', label: 'Home', icon: 'home' },
@@ -19,7 +20,10 @@ const TABS = [
 
 /** Global shell: persistent mode banner, screen area, voice bar and bottom tabs. */
 export default function ShopSenseShell() {
-  const { booting, bootError, retryBoot, route, navigate, colors, typography, prefs, vibrate, offline } = useApp();
+  const {
+    booting, bootError, retryBoot, authenticated, route, navigate,
+    colors, typography, prefs, vibrate, offline,
+  } = useApp();
 
   if (booting) {
     return (
@@ -36,6 +40,16 @@ export default function ShopSenseShell() {
         <Text style={[typography.title, { color: colors.danger }]}>Unable to start ShopSense</Text>
         <Text style={[typography.body, { color: colors.text, marginVertical: 16 }]}>{bootError}</Text>
         <AccessibleButton label="Retry" icon="refresh" onPress={retryBoot} />
+      </SafeAreaView>
+    );
+  }
+
+  // Lock the entire app behind local login; no other screen renders before a valid PIN.
+  if (!authenticated) {
+    return (
+      <SafeAreaView style={[styles.root, { backgroundColor: colors.background }]} edges={['top', 'left', 'right']}>
+        <StatusBar style={prefs.highContrast || prefs.darkMode ? 'light' : 'dark'} />
+        <AuthScreen />
       </SafeAreaView>
     );
   }

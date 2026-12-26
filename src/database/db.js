@@ -99,6 +99,15 @@ CREATE TABLE IF NOT EXISTS preferences (
   PRIMARY KEY (user_id, key)
 );
 
+CREATE TABLE IF NOT EXISTS local_accounts (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  pin_salt TEXT NOT NULL,
+  pin_hash TEXT NOT NULL,
+  pin_iterations INTEGER NOT NULL,
+  created_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS history (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   user_id TEXT NOT NULL DEFAULT 'local',
@@ -250,15 +259,16 @@ async function ensureActiveList(db) {
 }
 
 /**
- * Delete all shopper personal data (lists, items, history, preferences, added stores
- * and layout edits) and restore the seeded default store layouts and preferences.
+ * Delete all shopper personal data (local account/PIN hash, lists, items, history,
+ * preferences, added stores and layout edits) and restore the seeded default store
+ * layouts and preferences.
  * The open database connection is kept intact so React state can reload cleanly.
  */
 export async function resetDatabase() {
   const db = await getDatabase();
   await db.withTransactionAsync(async () => {
     for (const table of [
-      'history', 'shopping_items', 'shopping_lists', 'preferences',
+      'local_accounts', 'history', 'shopping_items', 'shopping_lists', 'preferences',
       'map_edges', 'map_nodes', 'products', 'shelves', 'aisles', 'stores',
     ]) {
       await db.runAsync(`DELETE FROM ${table}`);
