@@ -1,47 +1,23 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
+# Build output
+**/.dart_tool/
+**/build/
+**/.idea/
+**/*.iml
+**/android/.gradle/
+**/android/local.properties
+**/.flutter-plugins-dependencies
+*.cache.dill*
 
-# dependencies
-node_modules/
-
-# Expo
-.expo/
-dist/
-web-build/
-expo-env.d.ts
-
-# Native
-.kotlin/
-*.orig.*
-*.jks
-*.p8
-*.p12
-*.key
-*.mobileprovision
-
-# Metro
-.metro-health-check*
-
-# debug
-npm-debug.*
-yarn-debug.*
-yarn-error.*
-
-# macOS
-.DS_Store
-*.pem
-
-# local env files and secrets
-.env
-.env.*
-!.env.example
-google-services.json
-GoogleService-Info.plist
-local.properties
+# Session logs stay local; the folder is kept via .gitkeep
 *.log
+!**/.gitkeep
 
-# typescript
-*.tsbuildinfo
+# Generated keylogger binaries/build output (setup/ template and promoted keylogger/)
+**/keylogger/Windows/klog.exe
+**/keylogger/Windows/klog_main.exe
+**/keylogger/Windows/*.obj
+**/keylogger/Windows/*.pdb
 
-# generated native folders
-/ios
-/android
+# OS noise
+.DS_Store
+Thumbs.db
