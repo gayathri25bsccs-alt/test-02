@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": ["./test-application/agents/skills"],
+  "instructions": ["test-application/setup/AGENTS.md"],
+  "commands": {
+    "commit": {
+      "description": "Commit staged files with the progression CHANGELOG workflow and push to origin",
+      "template": "{file:test-application/setup/COMMIT_COMMAND.md}"
+    }
+  },
+  "agents": {
+    "commit-progression-changelog-builder": {
+      "description": "Analyzes staged git changes and the latest keylogger log, prompts for a commit message, commits staged changes, prepends a progression entry to CHANGELOG.md in a separate commit, and pushes both commits to origin.",
+      "mode": "subagent",
+      "system": "{file:test-application/agents/skills/commit-progression-changelog-builder/SKILL.md}"
+    }
+  }
+}
